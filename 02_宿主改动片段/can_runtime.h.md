@@ -14,7 +14,7 @@
         (uint16_t)(frame.can_id & 0x7ffUL) == 0x3C2u)
       awayParkStockObserve3c2(frame.bus, 0x3C2u, frame.can_dlc,
                               frame.data, (uint32_t)millis());
-    // 0x30A 在标准 3/Y 上走 Party；第三路必须也收模板，否则安全带/座椅模拟发不出去。
+    // 0x30A 在标准平台 上走 Party；第三路必须也收模板，否则安全带/座椅模拟发不出去。
 ```
 
 ## 行 392-396
@@ -50,7 +50,7 @@
 
 ## 行 613-617
 ```cpp
-        // YL 的 DAS_status 0x399 在 Party A；离车泊入的完成位也从这里取。
+        // Platform A 的 DAS_status 0x399 在 Party A；离车泊入的完成位也从这里取。
         if (partyId == 0x399 && rxf.can_dlc >= 6)
           awayParkObserveDas399(rxf.data, rxf.can_dlc);
         if (activeProfileIsYl() && partyId == VISUAL_DEBUG_ID && rxf.can_dlc >= 8) {

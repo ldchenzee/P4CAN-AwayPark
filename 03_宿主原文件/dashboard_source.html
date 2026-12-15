@@ -657,28 +657,28 @@ body.setup-active .setupScreen{display:flex}
       <div class="setupLabel">车辆型号</div>
       <div class="setupVehicles" id="setupVehicles">
         <button type="button" class="setupVehicleBtn" data-profile="1">
-          <span class="setupBadge">YL</span>
-          <span class="setupVName"><b>Model Y L</b><small>六座 · 2025+</small></span>
+          <span class="setupBadge">PA</span>
+          <span class="setupVName"><b>Platform A</b><small>六座 · 2025+</small></span>
           <span class="setupCheck">✓</span>
         </button>
         <button type="button" class="setupVehicleBtn" data-profile="2">
-          <span class="setupBadge">YJ</span>
-          <span class="setupVName"><b>Model Y Juniper</b><small>焕新 Y</small></span>
+          <span class="setupBadge">PB</span>
+          <span class="setupVName"><b>Platform B</b><small>新款 SUV</small></span>
           <span class="setupCheck">✓</span>
         </button>
         <button type="button" class="setupVehicleBtn" data-profile="3">
-          <span class="setupBadge">Y</span>
-          <span class="setupVName"><b>Model Y Legacy</b><small>老款 Y</small></span>
+          <span class="setupBadge">PC</span>
+          <span class="setupVName"><b>Platform C</b><small>老款 SUV</small></span>
           <span class="setupCheck">✓</span>
         </button>
         <button type="button" class="setupVehicleBtn" data-profile="4">
-          <span class="setupBadge">3H</span>
-          <span class="setupVName"><b>Model 3 Highland</b><small>焕新 3</small></span>
+          <span class="setupBadge">PD</span>
+          <span class="setupVName"><b>Platform D</b><small>新款轿车</small></span>
           <span class="setupCheck">✓</span>
         </button>
         <button type="button" class="setupVehicleBtn" data-profile="5">
-          <span class="setupBadge">3</span>
-          <span class="setupVName"><b>Model 3 Legacy</b><small>老款 3</small></span>
+          <span class="setupBadge">PE</span>
+          <span class="setupVName"><b>Platform E</b><small>老款轿车</small></span>
           <span class="setupCheck">✓</span>
         </button>
       </div>
@@ -687,7 +687,7 @@ body.setup-active .setupScreen{display:flex}
       <div class="setupRoute"><span>自动匹配</span><b id="setupRouteText">选择车型后显示</b></div>
 
       <div class="setupTurn" id="setupTurnWrap" style="display:none">
-        <div class="setupLabel">Model 3 Highland · 转向方式</div>
+        <div class="setupLabel">Platform D · 转向方式</div>
         <div class="setupTurnGrid">
           <button type="button" data-turn="1">有转向拨杆</button>
           <button type="button" data-turn="2">无转向拨杆</button>
@@ -746,7 +746,7 @@ body.setup-active .setupScreen{display:flex}
   <section class="page active" id="p-home">
     <div class="card">
       <div class="cardHead">
-        <div><h2>车辆状态</h2><p class="sub">Model Y · 三路 TWAI：车身 / 底盘 / 扩展</p></div>
+        <div><h2>车辆状态</h2><p class="sub">本车 · 三路 TWAI：车身 / 底盘 / 扩展</p></div>
         <span class="tag ok" id="onlineTag">在线</span>
       </div>
       <div class="grid">
@@ -776,7 +776,7 @@ body.setup-active .setupScreen{display:flex}
           <span class="bf">当前 / 初始</span>
         </div>
       </div>
-      <div class="note" style="margin-top:10px">只读监听：当前满包容量只收不发，本卡不向三路 CAN 发任何报文；初始容量按特斯拉常见包容量选择，也可选「自定义」手填 20–120 kWh，默认自动匹配，选具体值后存本机配置，SOH 在本地计算。</div>
+      <div class="note" style="margin-top:10px">只读监听：当前满包容量只收不发，本卡不向三路 CAN 发任何报文；初始容量按常见包容量选择，也可选「自定义」手填 20–120 kWh，默认自动匹配，选具体值后存本机配置，SOH 在本地计算。</div>
     </div>
     <div class="card">
       <div class="cardHead"><div><h2>三路 CAN</h2><p class="sub">每路 500 kbit/s</p></div><span class="tag" id="busPinTag">接线 —</span></div>
@@ -1351,7 +1351,7 @@ body.setup-active .setupScreen{display:flex}
       </div>
       <div class="fltBlock">
         <label class="fltLabel" for="fltBlack">黑名单 · 每行一个域名（含子域）</label>
-        <textarea id="fltBlack" placeholder="tesla.com&#10;telemetry.example.com"></textarea>
+        <textarea id="fltBlack" placeholder="example.com&#10;telemetry.example.com"></textarea>
       </div>
       <div class="fltBlock">
         <label class="fltLabel" for="fltWhite">白名单 · 白名单模式下只放行列表内域名</label>
@@ -1619,11 +1619,11 @@ body.setup-active .setupScreen{display:flex}
 
   // ---------- 首次启动 / 更改车型 ----------
   const SETUP_PROFILES = {
-    1: { name: 'Model Y L', short: '六座 · 2025+', topology: 1, route: 'CAN A 扩展 · CAN B 车身 · 扩展 VH' },
-    2: { name: 'Model Y Juniper', short: '焕新 Y', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' },
-    3: { name: 'Model Y Legacy', short: '老款 Y', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' },
-    4: { name: 'Model 3 Highland', short: '焕新 3', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN', needTurn: true },
-    5: { name: 'Model 3 Legacy', short: '老款 3', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' }
+    1: { name: 'Platform A', short: '六座 · 2025+', topology: 1, route: 'CAN A 扩展 · CAN B 车身 · 扩展 VH' },
+    2: { name: 'Platform B', short: '新款 SUV', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' },
+    3: { name: 'Platform C', short: '老款 SUV', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' },
+    4: { name: 'Platform D', short: '新款轿车', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN', needTurn: true },
+    5: { name: 'Platform E', short: '老款轿车', topology: 2, route: 'CAN A 车身 · CAN B 底盘 · 扩展 CAN' }
   };
   let setupSelected = 0;
   let setupTopology = 0;
@@ -1971,27 +1971,27 @@ body.setup-active .setupScreen{display:flex}
     return '—';
   }
 
-  const TESLA_PACKS = [
-    { kwh: 40.0, name: '老款 Model S 40', auto: false },
-    { kwh: 50.0, name: '老款 Model 3 标准续航', auto: false },
-    { kwh: 53.0, name: '初代 Roadster', auto: false },
-    { kwh: 60.0, name: '老款 Model S/X/3/Y 后驱' },
-    { kwh: 62.5, name: '新款 Model 3/Y 后驱' },
-    { kwh: 70.0, name: '老款 Model S/X 70', auto: false },
-    { kwh: 75.0, name: '老款 Model 3/Y 长续航 / Model S/X 75' },
-    { kwh: 78.4, name: '新款 Model 3/Y 长续航/高性能' },
-    { kwh: 82.0, name: 'Model Y L' },
-    { kwh: 85.0, name: '老款 Model S/X 85', auto: false },
-    { kwh: 90.0, name: 'Model S/X 90', auto: false },
-    { kwh: 100.0, name: 'Model S/X 100', auto: false }
+  const PACK_TABLE = [
+    { kwh: 40.0, name: '40 kWh 小容量包', auto: false },
+    { kwh: 50.0, name: '50 kWh 标准续航包', auto: false },
+    { kwh: 53.0, name: '53 kWh 小容量包', auto: false },
+    { kwh: 60.0, name: '60 kWh 后驱包' },
+    { kwh: 62.5, name: '62.5 kWh 新款后驱包' },
+    { kwh: 70.0, name: '70 kWh 大容量包', auto: false },
+    { kwh: 75.0, name: '75 kWh 长续航包' },
+    { kwh: 78.4, name: '78.4 kWh 新款长续航/高性能包' },
+    { kwh: 82.0, name: '82 kWh 六座版包' },
+    { kwh: 85.0, name: '85 kWh 大容量包', auto: false },
+    { kwh: 90.0, name: '90 kWh 大容量包', auto: false },
+    { kwh: 100.0, name: '100 kWh 大容量包', auto: false }
   ];
 
-  function teslaPackNearest(kwh) {
+  function packNearest(kwh) {
     const x = Number(kwh);
     if (!Number.isFinite(x) || x <= 1) return null;
     let best = null;
     let bestDiff = Infinity;
-    for (const p of TESLA_PACKS) {
+    for (const p of PACK_TABLE) {
       if (p.auto === false) continue;
       const d = Math.abs(x - p.kwh);
       if (d < bestDiff) { best = p.kwh; bestDiff = d; }
@@ -1999,15 +1999,15 @@ body.setup-active .setupScreen{display:flex}
     return best;
   }
 
-  function teslaPackAuto(b) {
+  function packAuto(b) {
     if (!b) return null;
-    // Model Y L 固定 82 kWh，避免 80 kWh 左右被 78.4 吸走。
+    // 六座版固定 82 kWh，避免 80 kWh 左右被 78.4 吸走。
     if (Number(S.prof && S.prof.profile) === 1 && (b.fullPackValid || b.initialFullPackBmsValid)) return 82.0;
     if (b.initialFullPackBmsValid && Number(b.initialFullPackBmsKwh) > 1) {
-      return teslaPackNearest(b.initialFullPackBmsKwh);
+      return packNearest(b.initialFullPackBmsKwh);
     }
     if (!b.fullPackValid || !(Number(b.fullPackKwh) > 1)) return null;
-    return teslaPackNearest(b.fullPackKwh);
+    return packNearest(b.fullPackKwh);
   }
 
   function setBattSelect(sel, value) {
@@ -2046,7 +2046,7 @@ body.setup-active .setupScreen{display:flex}
 
     const fullOk = !!b.fullPackValid && Number(b.fullPackKwh) > 0;
     txt('battFullV', fullOk ? fmt.n(b.fullPackKwh, 1) : '—');
-    const autoKwh = teslaPackAuto(b);
+    const autoKwh = packAuto(b);
     const manualOk = !!b.initialFullPackManualValid && Number(b.initialFullPackManualKwh) >= 1;
     const init = $('battInit');
     const cu = $('battCustom');
@@ -2258,7 +2258,7 @@ body.setup-active .setupScreen{display:flex}
     setSw('apHbSw', !!light.apForcedHighBeam);
     setSw('hsStrobeSw', !!light.highBeamStrobe);
     setDisabled('apHbSw', false);
-    // 脉冲远光只有 0x249 一路，焕新款也能用，开关不再置灰。
+    // 脉冲远光只有 0x249 一路，新款款也能用，开关不再置灰。
     setDisabled('hsStrobeSw', false);
     const hsMs = Number(light.hsHalfMs || 70);
     const hsName = hsMs <= 50 ? '快' : '标准';
@@ -2266,7 +2266,7 @@ body.setup-active .setupScreen{display:flex}
     document.querySelectorAll('#hsSpeedSeg button').forEach(b => {
       b.classList.toggle('on', Number(b.dataset.ms) === hsMs);
     });
-    // 2 = 无拨杆（焕新款）：读 0x3C2 方向盘远光键、输出走 0x3E9；1 = 有拨杆：0x249 方波。
+    // 2 = 无拨杆（新款款）：读 0x3C2 方向盘远光键、输出走 0x3E9；1 = 有拨杆：0x249 方波。
     const hsStalkless = Number(light.hsSource) === 2;
     document.querySelectorAll('#hsTrigSeg button').forEach(b => {
       b.classList.toggle('on', (b.dataset.stalkless === '1') === hsStalkless);
@@ -3309,7 +3309,7 @@ function pwrConfigComplete(s){
       :hw===13?'V13/V14（等待换挡信号）':hw===12?'V12（等待换挡信号）':'正在识别换挡信号…';
     const modeRaw=Number(s.protocolMode);
     const v12=pwrUsesV12(s,Number.isFinite(modeRaw)?modeRaw:Number($('gearProtocolMode').value||0));
-    txt('ssProtoSub',(s.isYl?'Model Y L':'其他车型')+' · '+proto);
+    txt('ssProtoSub',(s.isYl?'Platform A':'其他车型')+' · '+proto);
     txt('ssObsSourceLabel',v12?'参考 V12 超声波和雷达':'参考 V13/V14 PARTY 信号');
     txt('bleObstacleTarget',pwrDashText(s.bleObstacleTargetText||pwrTarget(s.bleObstacleTarget)));
     if(v12){
@@ -4346,7 +4346,7 @@ function pwrConfigComplete(s){
     const init = $('battInit');
     if (!init) return;
     if (!init.dataset.packsReady) {
-      TESLA_PACKS.forEach(p => {
+      PACK_TABLE.forEach(p => {
         const o = document.createElement('option');
         o.value = p.kwh.toFixed(1);
         o.textContent = p.kwh.toFixed(1);

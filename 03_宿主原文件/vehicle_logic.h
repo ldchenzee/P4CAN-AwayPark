@@ -14,7 +14,7 @@ static bool r79DmsApplyFinal(uint8_t *data);
 // v3.6 beta 2: R79 is default-on after a real stock 0x3FD mux1 template
 // is captured. Injection is suspended only for positively confirmed manual
 // Drive/Reverse. AP, Summon, Park, Neutral and unknown/stale state remain ON.
-// bit19 is fixed 0; bit47 is 1 unless Legacy V12/V13 HW3 selects STOCK.
+// bit19 is fixed 0; bit47 is 1 unless Legacy V12/V13 gen-3 selects STOCK.
 // bit18 remains an independent option.
 // ═══════════════════════════════════════════════════════════════
 static constexpr uint8_t R79LAB_ENABLE_CABIN_CAMERA_BIT =
@@ -351,7 +351,7 @@ static inline int gearState(uint8_t gear) {
 static inline uint8_t readDASState4(const uint8_t *data) {
     return dasStatus399ReadApStatePure(data);
 }
-// Public Tesla DBCs map DAS_autoLaneChangeState to little-endian bit 46, len 5
+// Public DBCs map DAS_autoLaneChangeState to little-endian bit 46, len 5
 // in DAS_status (0x399 / decimal 921). For an 8-byte frame this is:
 //   data[5] bits 6..7 -> state bits 0..1
 //   data[6] bits 0..2 -> state bits 2..4
@@ -472,12 +472,12 @@ static volatile uint32_t sumRx390    = 0;
 static volatile uint32_t sumRx921    = 0;
 static volatile uint32_t sumRx1016   = 0;
 // ═══════════════════════════════════════════════════════════════
-// ADVANCED EAP — MODEL YL SPLIT-BUS ROUTING
+// ADVANCED EAP — PLATFORM-A SPLIT-BUS ROUTING
 //   CAN A / TWAI / Party CAN : RX DAS_visualDebug.behaviorType (0x24A, DLC 8)
 //   CAN B / TWAI / VH CAN      : RX/TX SCCM_turnIndicatorStalkStatus (0x249, DLC 4)
 //   CAN B / TWAI / VH CAN      : RX-only UI_driverAssistControl (0x3F8) for SPR / passive telemetry
 //
-// Model YL also carries numeric ID 0x24A on VH CAN with DLC 4. That is a
+// Platform A also carries numeric ID 0x24A on VH CAN with DLC 4. That is a
 // different bus-local frame and MUST NOT be used as DAS_visualDebug.
 // ═══════════════════════════════════════════════════════════════
 
@@ -716,9 +716,9 @@ static void handleDriverWindowLab3C2CanB(const twai_message_t &incoming) {
 
 #define STALK_IDLE    0
 #define STALK_UP_1    2
-#define STALK_DOWN_1  6  // Model YL stock capture: left soft stalk
+#define STALK_DOWN_1  6  // Platform A stock capture: left soft stalk
 // SCCM_turnIndicatorStalkStatus enum: UP_2=4, DOWN_2=8 are the full-detent
-// positions. Tesla AP only starts Auto Lane Change from the full detent; the
+// positions. factory AP only starts Auto Lane Change from the full detent; the
 // _1 positions are the three-flash soft stalk. Auto Blinker therefore writes
 // _2 while direct S3XY commands keep the original _1 behavior.
 #define STALK_UP_2    4
@@ -754,7 +754,7 @@ static volatile bool doorButtonPressed = false;
 
 
 // 0x238 UI_driverAssistMapData road-context telemetry (VH/Chassis CAN).
-// Public Tesla DBC layout is used as a reference interpretation and is monitored
+// Public DBC layout is used as a reference interpretation and is monitored
 // independently from the existing ALC geometry investigation.
 static portMUX_TYPE roadContextMux = portMUX_INITIALIZER_UNLOCKED;
 static constexpr uint32_t ROAD_CONTEXT_FRESH_MS = 2000;
@@ -978,7 +978,7 @@ static AutoBlinkerCancelActionPure handleAutoBlinkerCancelToggle(
       ? UINT32_MAX : (uint32_t)(now - visualLast);
 
   // Hotfix: manual cancel must not depend on DAS_behaviorType. At the first
-  // Tesla lane-change notification the planner can still report IN_LANE, so
+  // factory lane-change notification the planner can still report IN_LANE, so
   // requiring LEFT/RIGHT here drops a legitimate user cancel. Keep the
   // existing NOA and 0x24A freshness gates, but treat behaviorType as irrelevant.
   const bool eligible = noaOpen && visualLast != 0 &&
@@ -1115,7 +1115,7 @@ static volatile uint32_t summonHeartbeatBlocked = 0u;
 static uint32_t lab3f8FrameRxMs = 0u, lab3f8FrameRxEpoch = 0u;
 
 // 0x293 UI_chassisControl research. Observe both physical CAN buses because
-// Tesla routes/mirrors this frame differently across YL and Standard 3/Y.
+// The firmware routes/mirrors this frame differently across platforms and standard platforms.
 // When enabled, each stock frame is overlaid back onto the same bus only while
 // AP is active. The original frame is never blocked.
 static portMUX_TYPE autoLc293Mux = portMUX_INITIALIZER_UNLOCKED;
@@ -1558,7 +1558,7 @@ static SummonGearDecisionPure summonFreshGearDecisionLocked(uint32_t now) {
 }
 
 // stateMux must already be held. A fresh decoded 0x118 is primary; Standard
-// 3/Y may use its validated 0x186 fallback only when 0x118 is stale.
+// standard platforms may use its validated 0x186 fallback only when 0x118 is stale.
 static bool r79FreshGearRawLocked(uint32_t now, uint8_t &rawOut) {
   const SummonGearDecisionPure gear = summonFreshGearDecisionLocked(now);
   if (!gear.valid) return false;
@@ -1792,7 +1792,7 @@ static bool twaiNonSummonAdmissionOpen() {
 }
 
 // 0x334 UI_powertrainControl overlay shared by LAB/S3XY PedalMap and AP Drive
-// Profile. YL routes 0x334 on VH/CAN B; Standard Model 3/Y Body+Chassis routes
+// Profile. Platform A routes 0x334 on VH/CAN B; Standard platforms Body+Chassis routes
 // the Body 0x334 copy on CAN A. Party+Chassis has no supported 0x334 path.
 static portMUX_TYPE pedalMapMux = portMUX_INITIALIZER_UNLOCKED;
 static volatile bool pedalMapStockValid = false;
@@ -1807,8 +1807,8 @@ static volatile uint32_t pedalMapFollowTxOk = 0, pedalMapFollowTxFail = 0;
 static constexpr uint32_t PEDAL_MAP_STOCK_FRESH_MS = 1500;
 
 // AP Drive Profile overlays UI_powertrainControl 0x334 while AUTOSTEER/NOA is
-// active. YL/VH STANDARD=20 and REDUCED=10 are real-car validated. Standard
-// Model 3/Y Body+Chassis uses the same supported byte[2] mapping. The production
+// active. Platform A/VH STANDARD=20 and REDUCED=10 are real-car validated. Standard
+// these platforms Body+Chassis uses the same supported byte[2] mapping. The production
 // selector exposes STANDARD=20, REDUCED=10, and MINIMAL=1.
 static volatile bool apDriveProfileEnabled = false;
 static volatile uint8_t apDriveProfileRegenRaw = AP_DRIVE_REGEN_REDUCED_RAW;
@@ -2072,7 +2072,7 @@ static bool pedalMapObserveAndPrepare(const uint8_t *srcData, uint8_t dlc, uint8
   return true;
 }
 
-// Model Y L: 0x334 is on VH / CAN B (TWAI).
+// Platform A: 0x334 is on VH / CAN B (TWAI).
 static void handlePedalMap334OnCanB(const twai_message_t &src) {
   if (src.extd || src.rtr || src.data_length_code != 8) return;
   uint8_t outData[8] = {};
@@ -2095,7 +2095,7 @@ static void handlePedalMap334OnCanB(const twai_message_t &src) {
   portEXIT_CRITICAL(&pedalMapMux);
 }
 
-// Standard Model 3/Y Body+Chassis: 0x334 is on Body / CAN A (TWAI).
+// Standard platforms Body+Chassis: 0x334 is on Body / CAN A (TWAI).
 static void handlePedalMap334OnCanA(const struct CanFrame &src) {
   if ((src.can_id & 0xC0000000UL) != 0 || src.can_dlc != 8) return;
   uint8_t outData[8] = {};
@@ -2191,7 +2191,7 @@ static inline void writeBitsLE(uint8_t *data, int startBit, int len, uint32_t va
 }
 
 
-// SCCM_leftStalk (0x249) checksum model shared by YL and Standard 3/Y stalk vehicles.
+// SCCM_leftStalk (0x249) checksum model shared by Platform A and standard platforms stalk vehicles.
 static inline uint8_t leftStalkChecksum(const uint8_t frame[4], uint8_t counter) { return leftStalkChecksumPure(frame, counter); }
 
 static inline uint8_t dirToTurn(uint8_t dir) {
@@ -2307,8 +2307,8 @@ static BlinkerTxConsumeResultPure observe249AndTakeBlinkerRequest(
   const uint8_t turn = data[2] & 0x0F;
   const uint8_t ck = data[0];
 
-  // The validated Model YL checksum requires all four stock bytes.
-  // A short/non-YL frame is still counted/observed, but cannot pass self-test.
+  // The validated Platform A checksum requires all four stock bytes.
+  // A short/non-Platform A frame is still counted/observed, but cannot pass self-test.
   const bool checksumComparable = dlc >= 4;
   const uint8_t predicted = checksumComparable ? leftStalkChecksum(data, cnt) : 0;
   const uint32_t now = (uint32_t)millis();
@@ -2393,7 +2393,7 @@ static void stalkFrameRecordResult(uint8_t turn, bool directUser,
 // Send SCCM_turnIndicatorStalkStatus on CAN B.
 //
 // Do not fabricate a 0x249 payload from zeros. The newest real
-// Model YL stock frame is used as the template so byte1 upper bits, byte2
+// Platform A stock frame is used as the template so byte1 upper bits, byte2
 // upper bits and byte3 remain exactly as the vehicle produced them.
 // Only the rolling counter and requested turn nibble are changed, then the
 // validated full-payload CRC is recalculated.
@@ -2403,7 +2403,7 @@ static void sendStalkFrameCanB(uint8_t turn, uint32_t txEpoch, bool directUser) 
   uint8_t stockTemplate[4] = {0};
   const bool haveStockTemplate = stalkFrameSnapshot(cnt, stockTemplate);
 
-  // Do not inject a guessed SCCM frame before a real Model YL 0x249 template
+  // Do not inject a guessed SCCM frame before a real Platform A 0x249 template
   // has been observed on the bus.
   if (!haveStockTemplate) {
     stalkFrameRecordBlocked(turn, directUser);
@@ -3000,7 +3000,7 @@ static void nagApGateSnapshot(bool &validOut, bool &activeOut) {
 }
 
 // NAG transport gate: inject only while the active topology has a valid
-// latched DAS state saying AP is active. YL sources that state from Party CAN;
+// latched DAS state saying AP is active. Platform A sources that state from Party CAN;
 // Standard Party+Chassis sources it from Chassis CAN B. No AP age timeout is used.
 static bool nagApInjectionGateOpen() {
     bool ap, valid;
@@ -3048,8 +3048,8 @@ static void handle280(const uint8_t *data) {
 
 static void handle390(const uint8_t *data) {
     if (!data) return;
-    // Standard 3/Y 0x186 is DIS_frontTorque on Chassis, not DI_systemStatus
-    // gear. Only the YL profile has a validated 0x186 gear path, and YL keeps
+    // standard platforms 0x186 is DIS_frontTorque on Chassis, not DI_systemStatus
+    // gear. Only the Platform A profile has a validated 0x186 gear path, and Platform A keeps
     // Chassis on the extra bus, so this handler is intentionally inert for
     // the standard three-bus harness.
     if (!activeProfileIsYl()) return;
@@ -3385,7 +3385,7 @@ static void uiAutoLaneChangeObserveAndInjectCanB(const twai_message_t &src) {
 
 // ── 离车泊车 runtime ────────────────────────────────────────────────
 static bool awayParkSupported() {
-  return true;  // Every supported Tesla profile exposes 0x293 / 0x399.
+  return true;  // Every supported vehicle profile exposes 0x293 / 0x399.
 }
 
 static bool awayParkStockFreshLocked(uint32_t now) {
@@ -4583,9 +4583,9 @@ static bool injectUlcSnooze3fdMux1(const twai_message_t &src) {
     return true; // The ULC clone owns this stock frame even on enqueue failure.
 }
 
-// ── TLSSC Restore : 0x331 DAS_autopilotConfig (Standard 3/Y only) ──
-// Reference firmware semantics verified for Standard 3/Y: preserve byte0 bits
-// 7..6 and force the low six bits to 0x1B. Model Y L remains unsupported until
+// ── TLSSC Restore : 0x331 DAS_autopilotConfig (standard platforms only) ──
+// Reference firmware semantics verified for standard platforms: preserve byte0 bits
+// 7..6 and force the low six bits to 0x1B. Platform A remains unsupported until
 // its 0x331 field semantics are independently verified.
 //
 // 驻车限流：P 档、非 AP、非召唤时，原车若持续发 0x331，不再每帧同 ID 补发。
@@ -5887,14 +5887,14 @@ if (!tlRestoreDefaultMarked) {
         apRightScrollIntervalSanitizePure(persistedTsl9Interval);
     portEXIT_CRITICAL(&nagRightScrollMux);
     if (!activeProfileBodyControlsSupported() && !activeProfileIsYl() && doorOpenCancelEnabled) {
-      // Door-open cancel consumes Body CAN on Standard 3/Y. A topology change
+      // Door-open cancel consumes Body CAN on standard platforms. A topology change
       // to Party+Chassis must not retain an enabled-but-unreachable feature.
       doorOpenCancelEnabled = false;
     }
     if (!activeProfileBannedCarSupported()) {
-      // Model Y L does not expose Banned Car in v3.2 hotfix. Fail closed if an older
+      // Platform A does not expose Banned Car in v3.2 hotfix. Fail closed if an older
       // profile/settings combination left either flag persisted. Avoid writing
-      // unchanged false values on every YL boot.
+      // unchanged false values on every Platform A boot.
       bannedCar = false;
       tlsscRestoreEnabled = false;
     } else if (!bannedCar && tlsscRestoreEnabled) {

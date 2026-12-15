@@ -103,7 +103,7 @@ static bool awayParkGearParkedFresh(uint32_t now) {
 
 // ── 离车泊车 runtime ────────────────────────────────────────────────
 static bool awayParkSupported() {
-  return true;  // Every supported Tesla profile exposes 0x293 / 0x399.
+  return true;  // Every supported vehicle profile exposes 0x293 / 0x399.
 }
 
 static bool awayParkStockFreshLocked(uint32_t now) {

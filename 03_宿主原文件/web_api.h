@@ -2688,7 +2688,7 @@ static String researchCaptureStatsToJson() {
   const uint32_t laneAge = lane239.valid ? (uint32_t)(now - lane239.lastSeenMs) : 999999UL;
   const uint32_t alcAge = alc399.valid ? (uint32_t)(now - alc399.lastSeenMs) : 999999UL;
 
-  // Reference decode for legacy/public Tesla DAS_lanes geometry. YL mapping is being validated empirically.
+  // Reference decode for legacy/public DAS_lanes geometry. platform-A mapping is being validated empirically.
   const int32_t virtualLaneWidthX10000 = laneValid ? (20000 + 3125 * (int32_t)((lane239.data[0] >> 4) & 0x0FU)) : 0;
   const uint16_t laneViewRange = laneValid ? (uint16_t)lane239.data[1] : 0U;
   const int32_t virtualLaneC0X10000 = laneValid ? (-35000 + 350 * (int32_t)lane239.data[2]) : 0;
@@ -3861,7 +3861,7 @@ static void httpProfileSelect() {
     turn = (uint8_t)vehicleProfileDefaultTurn((uint8_t)profile);
     if ((uint8_t)profile == VEHICLE_MODEL_3_HIGHLAND) {
       if (!server.hasArg("turn")) {
-        server.send(400, "application/json", "{\"ok\":false,\"error\":\"Highland Body+Chassis requires turn variant\"}");
+        server.send(400, "application/json", "{\"ok\":false,\"error\":\"this profile requires turn variant\"}");
         return;
       }
       uint16_t turnValue = 0u;

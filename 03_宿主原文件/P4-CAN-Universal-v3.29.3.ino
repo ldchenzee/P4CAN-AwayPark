@@ -1,4 +1,4 @@
-// P4-CAN Universal v3.29.3 - Model 3/Y / Model YL firmware
+// P4-CAN Universal v3.29.3 - multi-platform firmware
 
 #include <Arduino.h>
 #include <WiFi.h>

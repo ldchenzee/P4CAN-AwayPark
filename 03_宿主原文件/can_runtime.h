@@ -354,8 +354,8 @@ static void canTwaiHandleAlerts() {
   }
 }
 
-// Third controller: Party on standard profiles, Chassis on YL. YL Chassis
-// remains observable; existing YL feature routes stay on Party and Body.
+// Third controller: Party on standard profiles, Chassis on Platform A. Platform A Chassis
+// remains observable; existing Platform A feature routes stay on Party and Body.
 static void p4CanDrainExtra() {
   CanFrame frame;
   for (uint8_t count = 0; count < 32; ++count) {
@@ -377,7 +377,7 @@ static void p4CanDrainExtra() {
         ((frame.can_id & 0x40000000UL) ? 2 : 0), frame.can_dlc, frame.data);
     if ((frame.can_id & 0xc0000000UL) != 0) continue;
     // Party/extra controller: BMS 0x132/0x292/0x33A/0x352 are forwarded here
-    // on standard 3/Y. v3.35.3 observed them on this route; src329 previously
+    // on standard platforms. v3.35.3 observed them on this route; src329 previously
     // only hooked A/B, which left the battery card empty when BMS was Party-only.
     bmsObserveFrame(frame.bus,(uint16_t)(frame.can_id&0x7ffUL),frame.data,frame.can_dlc);
     awayParkObserveSlot24E(3u, (uint16_t)(frame.can_id & 0x7ffUL),
@@ -387,7 +387,7 @@ static void p4CanDrainExtra() {
         (uint16_t)(frame.can_id & 0x7ffUL) == 0x3C2u)
       awayParkStockObserve3c2(frame.bus, 0x3C2u, frame.can_dlc,
                               frame.data, (uint32_t)millis());
-    // 0x30A 在标准 3/Y 上走 Party；第三路必须也收模板，否则安全带/座椅模拟发不出去。
+    // 0x30A 在标准平台 上走 Party；第三路必须也收模板，否则安全带/座椅模拟发不出去。
     if ((frame.can_id & 0xc0000000UL) == 0u && frame.can_dlc == 8u) {
       const uint16_t simId = (uint16_t)(frame.can_id & 0x7ffUL);
       if (simId == 0x30Au || simId == 0x3A1u)
@@ -577,7 +577,7 @@ static void canTaskNativeA(void* arg) {
       nativeARxCount++;
       canRxObserve(CAN_RX_BUS_PARTY, frameNow);
       if (canUsbPassive()) continue;
-      // All downstream Model YL decoders and TX decisions expect standard
+      // All downstream Platform A decoders and TX decisions expect standard
       // 11-bit DATA frames. Aggregate telemetry still counts rejected frames.
       if ((rxf.can_id & 0xC0000000UL) != 0) continue;
       const uint16_t partyId = (uint16_t)(rxf.can_id & 0x7FF);
@@ -604,13 +604,13 @@ static void canTaskNativeA(void* arg) {
         awayParkStockObserve3c2(rxf.bus, partyId, rxf.can_dlc, rxf.data,
                                 prefetchedRxMs[bi]);
       if (activeCanAIsParty()) {
-        // Party CAN on CAN A: Nag Killer is topology-gated. Keep YL-only
+        // Party CAN on CAN A: Nag Killer is topology-gated. Keep Platform A-only
         // DAS/Summon/visual-debug behavior explicitly model-gated so selecting
-        // Party + Chassis on Standard 3/Y cannot accidentally enable YL paths.
+        // Party + Chassis on standard platforms cannot accidentally enable Platform A paths.
         nagProcessNativeAFrame(rxf);
-        // YL Party carries the 0x118 gear status copy; decode it on A too.
+        // Platform A Party carries the 0x118 gear status copy; decode it on A too.
         if (partyId == 0x118 && rxf.can_dlc >= 7) handle280(rxf.data);
-        // YL 的 DAS_status 0x399 在 Party A；离车泊入的完成位也从这里取。
+        // Platform A 的 DAS_status 0x399 在 Party A；离车泊入的完成位也从这里取。
         if (partyId == 0x399 && rxf.can_dlc >= 6)
           awayParkObserveDas399(rxf.data, rxf.can_dlc);
         if (activeProfileIsYl() && partyId == VISUAL_DEBUG_ID && rxf.can_dlc >= 8) {
@@ -620,11 +620,11 @@ static void canTaskNativeA(void* arg) {
           evaluateAutoBlinker();
         }
       } else if (activeCanAIsBody()) {
-        // Standard 3/Y Body CAN: physical turn controls and front-interior
+        // standard platforms Body CAN: physical turn controls and front-interior
         // door-open switch used by the optional lane-change cancel action.
         if (nagTsl9Body39BSelected())
           (void)nagProcessTsl9NativeA(rxf);
-        // 老 3/Y 的 DAS_status 是网关翻译后的 0x39B，也在 Body A；
+        // 老款标准平台 的 DAS_status 是网关翻译后的 0x39B，也在 Body A；
         // 离车泊入的 ready/parked 完成位必须从这里补一份。
         if (partyId == 0x39B && rxf.can_dlc >= 6)
           awayParkObserveDas399(rxf.data, rxf.can_dlc);
@@ -640,7 +640,7 @@ static void canTaskNativeA(void* arg) {
         }
         if (partyId == DOOR_SWITCH_ID && rxf.can_dlc >= 4)
           handle102LaneChangeCancel(rxf.data, rxf.can_dlc);
-        // Standard 3/Y body copy of DI_systemStatus can carry the same gear
+        // standard platforms body copy of DI_systemStatus can carry the same gear
         // nibble as Chassis B; decode it instead of leaving the UI blank when
         // 0x118 is not repeated on the Chassis connector.
         if (partyId == 0x118 && rxf.can_dlc >= 7)
@@ -764,7 +764,7 @@ static void canTaskTwai(void* arg) {
       }
       lastCanBFrameMs = frameNow;
       canRxObserve(CAN_RX_BUS_VH, frameNow);
-      // Only standard 11-bit DATA frames may reach Tesla decoders or TX paths.
+      // Only standard 11-bit DATA frames may reach vehicle decoders or TX paths.
       if (!canUsbPassive() && !f.extd && !f.rtr && f.data_length_code <= 8 && f.identifier <= 0x7ff) {
         canTxMarkFresh(CAN_TX_FRESH_VH);
         bootCaptureObserveVhFrame(f.identifier, f.data_length_code);
@@ -781,7 +781,7 @@ static void canTaskTwai(void* arg) {
                                  f.data_length_code, frameNow);
           break;
         case UI_POWERTRAIN_ID:
-          // Model Y L carries the pedal-map frame on VH / CAN B. Standard 3/Y
+          // Platform A carries the pedal-map frame on VH / CAN B. standard platforms
           // Body+Chassis uses the CAN-A Body copy instead and must ignore any
           // numeric 0x334 that happens to exist on Chassis CAN.
           if (activeProfileIsYl() && activeProfilePedalMapSupported()) handlePedalMap334OnCanB(f);
@@ -849,7 +849,7 @@ static void canTaskTwai(void* arg) {
           eapNrObserve331(f);
           if (activeCanBIsChassis()) doInjectTlsscRestore(f);
           break;
-        // Model YL/public-DBC reference: UI_driverAssistMapData road context.
+        // Platform A/public-DBC reference: UI_driverAssistMapData road context.
         case 0x238:
           if (f.data_length_code >= 5) handleRoadContext238(f.data, f.data_length_code);
           countryOverrideObserve238CanB(f, countryRxEpoch);
@@ -1386,7 +1386,7 @@ static void canSupervisorTask(void* arg) {
         recoveryColdRetriesExhausted = false;
       } else if (recoveryEverBothActive) {
         // Once a real active session has been observed, all three buses going quiet
-        // together is treated as normal Tesla sleep, never as a CAN failure.
+        // together is treated as normal vehicle sleep, never as a CAN failure.
         if (!anyFresh) {
           recoveryOneBusStaleStartMs = 0;
           if (!recoverySleeping && recoveryLastBothActiveMs != 0 &&

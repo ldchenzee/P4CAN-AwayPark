@@ -5,10 +5,10 @@
 
 // Clean-room port of the reference firmware's "离车泊车" CAN path.
 // The reverse-engineering package names the command frame "autoPark293"; the
-// public Tesla DBC places MCU_autoParkRequest on 0x293 bits 26..29.
+// public DBC places MCU_autoParkRequest on 0x293 bits 26..29.
 static constexpr uint16_t AWAY_PARK_CHASSIS_ID_PURE = 0x293;
 static constexpr uint16_t AWAY_PARK_DAS_ID_PURE = 0x399;
-// 底盘泊车 ECU 的“本车目标车位”帧；老款 Model 3/Y 在 CHASSIS/CAN B。
+// 底盘泊车 ECU 的“本车目标车位”帧；老款 these platforms 在 CHASSIS/CAN B。
 static constexpr uint16_t AWAY_PARK_SLOT_VEH_ID_PURE = 0x24E;
 static constexpr uint32_t AWAY_PARK_SLOT_FRESH_MS_PURE = 1000u;
 
